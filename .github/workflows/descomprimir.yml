@@ -1,0 +1,30 @@
+name: Descomprimir ZIP
+
+on:
+  push:
+    paths:
+      - 'Ajolote-Estudioso-premium.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descomprimir en la raíz
+        run: |
+          if [ ! -f Ajolote-Estudioso-premium.zip ]; then echo "No hay ZIP"; exit 0; fi
+          unzip -o Ajolote-Estudioso-premium.zip -d tmp_zip
+          cp -r tmp_zip/Ajolote-Estudioso/. .
+          rm -rf tmp_zip Ajolote-Estudioso-premium.zip
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Actualizar app desde ZIP" && git push)
