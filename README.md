@@ -1,1 +1,0 @@
-# Ajolote-estudiosopremium
