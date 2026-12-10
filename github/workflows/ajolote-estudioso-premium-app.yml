@@ -1,0 +1,30 @@
+name: Ajolote Estudioso Premium App
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+    - name: Buscar los archivos
+      run: 'mkdir -p tmp_zip; ZIP=$(ls Ajolote-Estudioso-*.zip 2>/dev/null | head -n 1); if [ -n "$ZIP" ]; then unzip -o "$ZIP" -d tmp_zip; fi; SRC=.; if [ -d tmp_zip/Ajolote-Estudioso ]; then SRC=tmp_zip/Ajolote-Estudioso; elif [ -f tmp_zip/index.html ]; then SRC=tmp_zip; fi; echo "SRC=$SRC" >> "$GITHUB_ENV"'
+    - name: Copiar a www
+      run: 'mkdir -p www && cp $SRC/index.html $SRC/manifest.webmanifest $SRC/sw.js $SRC/*.png $SRC/*.jpg www/ && cp -r $SRC/lib www/lib && cp $SRC/icon-512.png /tmp/icon.png'
+    - name: Crear proyecto Android
+      run: 'npm init -y && npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 && npx cap init "Ajolote Estudioso" com.ajolote.estudioso --web-dir www && npx cap add android'
+    - name: Icono de la app
+      continue-on-error: true
+      run: 'mkdir -p assets && convert /tmp/icon.png -resize 1024x1024 assets/icon-only.png && cp assets/icon-only.png assets/icon-foreground.png && convert -size 1024x1024 xc:"#0B1020" assets/icon-background.png && npm i @capacitor/assets && npx capacitor-assets generate --android'
+    - name: Compilar
+      run: 'npx cap sync android && cd android && ./gradlew assembleDebug'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ajolote-estudioso-premium-app
+        path: android/app/build/outputs/apk/debug/app-debug.apk
