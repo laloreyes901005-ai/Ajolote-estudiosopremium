@@ -1,0 +1,15 @@
+AJOLOTE ESTUDIOSO — versión premium
+
+QUÉ CAMBIÓ
+- Se quitó la sección de tareas.
+- Mapa de 10 mundos (el 1 es tu imagen, con 8 niveles; los demás con 15), cofres y monedas.
+- Diseño nuevo, oscuro con detalles dorados.
+- Al cargar un PDF las lecciones se arman solas, dentro de la app.
+  Rápido: al instante, preguntas con frases del propio texto.
+  IA Llama: Llama 3.2 1B corre en el dispositivo. La primera vez descarga cientos de MB.
+  Necesita un navegador con WebGPU. Si falla, se usa el modo rápido.
+
+CÓMO ACTUALIZAR (GitHub Pages)
+Subí todos estos archivos reemplazando los anteriores. Abrí la app con internet y recargala dos veces.
+
+Built with Llama. Llama 3.2 se usa bajo la Llama 3.2 Community License (llama.com).
