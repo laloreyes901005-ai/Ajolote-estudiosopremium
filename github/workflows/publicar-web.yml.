@@ -1,0 +1,25 @@
+name: Publicar Web
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Ajolote-Estudioso-*.zip']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+    - uses: actions/checkout@v4
+    - name: Armar la web
+      run: 'mkdir -p tmp_zip site; ZIP=$(ls Ajolote-Estudioso-*.zip 2>/dev/null | head -n 1); if [ -n "$ZIP" ]; then unzip -o "$ZIP" -d tmp_zip; fi; SRC=.; if [ -d tmp_zip/Ajolote-Estudioso ]; then SRC=tmp_zip/Ajolote-Estudioso; elif [ -f tmp_zip/index.html ]; then SRC=tmp_zip; fi; cp -r $SRC/. site/; rm -rf site/.git site/.github site/*.zip site/*.yml; ls -R site | head -50'
+    - uses: actions/configure-pages@v5
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        path: site
+    - id: d
+      uses: actions/deploy-pages@v4
